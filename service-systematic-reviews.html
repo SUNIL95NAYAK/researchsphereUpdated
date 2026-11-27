@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Systematic Reviews & Meta-analysis | Researchsphere</title>
+<meta name="description" content="Evidence synthesis, literature searches, screening workflows, risk-of-bias assessment and meta-analysis support.">
+<meta name="theme-color" content="#0C2233">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap">
+<style>/* Researchsphere — shared styles.
+   Layout concept: a clean "analysis sheet" — graph-paper hero, forest-plot motif,
+   deep ink bands, mono labels for statistics (CI, OR, p). */
+:root {
+  --bg: #F6F9FB;
+  --surface: #FFFFFF;
+  --ink: #0C2233;
+  --muted: #4D6475;
+  --line: #D6E0E7;
+  --accent: #0B6E78;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E3F1F2;
+  --mark: #D9822B;
+  --deep: #0C2233;
+  --on-deep: #E8F0F4;
+  --on-deep-muted: #A9BFCC;
+  --on-deep-accent: #7DD3DA;
+  --grid: rgba(12, 34, 51, 0.06);
+  --f-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --w: 1120px;
+  --r: 4px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A1822; --surface: #10242F; --ink: #E6EEF3; --muted: #9BB0BE; --line: #22394A;
+    --accent: #4FC3CC; --accent-ink: #052026; --accent-soft: #12323B; --mark: #F0A04B;
+    --deep: #06111A; --grid: rgba(230, 238, 243, 0.06);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A1822; --surface: #10242F; --ink: #E6EEF3; --muted: #9BB0BE; --line: #22394A;
+  --accent: #4FC3CC; --accent-ink: #052026; --accent-soft: #12323B; --mark: #F0A04B;
+  --deep: #06111A; --grid: rgba(230, 238, 243, 0.06);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: 16px; line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 60; background: var(--bg);
+}
+img, svg { max-width: 100%; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 500; line-height: 1.2; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); }
+h2 { font-size: clamp(1.55rem, 2.8vw, 2.1rem); }
+h3 { font-size: 1.2rem; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+
+.wrap {
+  max-width: var(--w); margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.skip { position: absolute; left: -999px; top: 0; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; z-index: 100; }
+.skip:focus { left: 8px; top: 8px; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 66px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); min-width: 0; }
+.brand svg { flex: none; }
+.brand-name { font-family: var(--f-display); font-size: 1.2rem; font-weight: 600; letter-spacing: 0.02em; }
+.brand-sub { display: block; font-family: var(--f-mono); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); line-height: 1.2; }
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav a.nl { text-decoration: none; color: var(--ink); padding: 8px 12px; font-size: 0.95rem; border-radius: var(--r); }
+.nav a.nl:hover { background: var(--accent-soft); }
+.nav a.nl[aria-current="page"] { color: var(--accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+.nav .btn { white-space: nowrap; padding: 9px 16px; margin-left: 8px; }
+.head-tools { display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  appearance: none; background: transparent; border: 1px solid var(--line); color: var(--ink);
+  width: 40px; height: 40px; border-radius: var(--r); display: inline-grid; place-items: center; cursor: pointer;
+}
+.icon-btn:hover { background: var(--accent-soft); }
+.menu-btn { display: none; }
+
+@media (max-width: 960px) {
+  .menu-btn { display: inline-grid; }
+  .nav {
+    display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--bg);
+    flex-direction: column; align-items: stretch; padding: 8px max(16px, env(safe-area-inset-left, 0px)) 16px; gap: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .nav[data-open="true"] { display: flex; }
+  .nav a.nl { padding: 12px 4px; border-bottom: 1px solid var(--line); border-radius: 0; }
+  .nav a.nl[aria-current="page"] { box-shadow: none; }
+  .nav .btn { margin-top: 12px; }
+  .head-cta { display: none; }
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: 600 0.95rem var(--f-body); text-decoration: none; cursor: pointer;
+  padding: 11px 20px; border-radius: var(--r); border: 1px solid var(--accent);
+  background: var(--accent); color: var(--accent-ink); min-height: 44px;
+}
+.btn:hover { filter: brightness(1.08); text-decoration: none; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn.ghost:hover { background: var(--accent-soft); filter: none; }
+.btn.on-deep { background: var(--on-deep-accent); border-color: var(--on-deep-accent); color: #06212A; }
+.btn.ghost.on-deep { background: transparent; color: var(--on-deep); border-color: var(--on-deep-muted); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- Sections ---------- */
+.sec { padding-block: clamp(44px, 7vw, 84px); }
+.sec.alt { background: var(--surface); border-block: 1px solid var(--line); }
+.sec.deep { background: var(--deep); color: var(--on-deep); }
+.sec.deep h2, .sec.deep h3 { color: var(--on-deep); }
+.sec.deep a { color: var(--on-deep-accent); }
+.sec.deep .btn { color: #06212A; }
+.sec.deep .btn.ghost { color: var(--on-deep); }
+.sec-head { max-width: 62ch; display: grid; gap: 12px; margin-bottom: 36px; }
+.sec-head p { color: var(--muted); }
+.sec.deep .sec-head p { color: var(--on-deep-muted); }
+.eyebrow { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.sec.deep .eyebrow { color: var(--on-deep-accent); }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 60ch; }
+
+/* ---------- Hero ---------- */
+.hero {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  border-bottom: 1px solid var(--line);
+}
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(28px, 5vw, 64px); align-items: center; padding-block: clamp(40px, 7vw, 88px); }
+.hero-copy { display: grid; gap: 22px; }
+.hero-copy .lead { max-width: 52ch; }
+.hero-note { font-family: var(--f-mono); font-size: 0.78rem; color: var(--muted); letter-spacing: 0.02em; }
+.hero-note b { color: var(--accent); font-weight: 600; }
+.plot-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 16px 10px; }
+.plot-card figcaption { font-family: var(--f-mono); font-size: 0.7rem; color: var(--muted); padding: 8px 4px 4px; letter-spacing: 0.02em; }
+.plot-card svg { display: block; width: 100%; height: auto; }
+.fp-t { fill: var(--ink); font-family: var(--f-mono); font-size: 11.5px; }
+.fp-m { fill: var(--muted); font-family: var(--f-mono); font-size: 10.5px; }
+.fp-h { fill: var(--muted); font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.08em; }
+.fp-ci { stroke: var(--ink); stroke-width: 1.6; fill: none; }
+.fp-sq { fill: var(--accent); }
+.fp-ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.fp-axis { stroke: var(--ink); stroke-width: 1; }
+.fp-dia { fill: var(--mark); stroke: var(--ink); stroke-width: 1; }
+@media (max-width: 860px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } }
+
+.pagehead { background: var(--surface); border-bottom: 1px solid var(--line); }
+.pagehead .wrap { padding-block: clamp(32px, 5vw, 56px); display: grid; gap: 16px; }
+.crumbs { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.crumbs a { color: var(--muted); }
+.crumbs span[aria-current] { color: var(--accent); }
+
+/* ---------- Grids and cards ---------- */
+.grid { display: grid; gap: 20px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.g4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.sec.alt .card { background: var(--bg); }
+.card p { color: var(--muted); font-size: 0.97rem; }
+.card h3 a { color: inherit; text-decoration: none; }
+.card h3 a:hover { color: var(--accent); }
+.card .more { font-weight: 600; font-size: 0.92rem; text-decoration: none; margin-top: 4px; }
+.card .more:hover { text-decoration: underline; }
+.svc-icon { width: 40px; height: 40px; color: var(--accent); }
+.tag { display: inline-block; font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border: 1px solid var(--line); border-radius: 2px; color: var(--muted); }
+
+/* ---------- Ticks list ---------- */
+.ticks { list-style: none; display: grid; gap: 10px; }
+.ticks li { position: relative; padding-left: 28px; }
+.ticks li::before {
+  content: ""; position: absolute; left: 2px; top: 0.5em; width: 11px; height: 6px;
+  border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg);
+}
+.sec.deep .ticks li::before { border-color: var(--on-deep-accent); }
+
+/* ---------- Stages (real sequence) ---------- */
+.stages { list-style: none; counter-reset: st; display: grid; gap: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.stages li { counter-increment: st; padding: 22px 22px 22px 22px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); display: grid; gap: 6px; align-content: start; }
+.stages li::before { content: counter(st, decimal-leading-zero); font-family: var(--f-mono); font-size: 0.78rem; color: var(--mark); letter-spacing: 0.08em; }
+.stages li b { font-family: var(--f-display); font-weight: 500; font-size: 1.05rem; }
+.stages li span { color: var(--muted); font-size: 0.92rem; }
+
+.timeline { list-style: none; counter-reset: tl; display: grid; gap: 0; max-width: 780px; }
+.timeline li { counter-increment: tl; position: relative; padding: 0 0 32px 64px; }
+.timeline li::before {
+  content: counter(tl); position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--surface); border: 1.5px solid var(--accent); color: var(--accent); font-family: var(--f-mono); font-weight: 600;
+  display: grid; place-items: center; z-index: 1;
+}
+.timeline li::after { content: ""; position: absolute; left: 19.5px; top: 40px; bottom: 0; width: 1px; background: var(--line); }
+.timeline li:last-child { padding-bottom: 0; }
+.timeline li:last-child::after { display: none; }
+.timeline h3 { margin-bottom: 4px; }
+.timeline p { color: var(--muted); }
+
+/* ---------- Philosophy / quotes ---------- */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: start; }
+@media (max-width: 800px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.stack { display: grid; gap: 16px; }
+.big-quote { font-family: var(--f-display); font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.35; }
+
+.callout { border: 1px solid var(--line); border-left: 4px solid var(--mark); background: var(--surface); padding: 16px 20px; border-radius: var(--r); font-size: 0.95rem; color: var(--muted); }
+.callout b { color: var(--ink); }
+.callout.warn { border-left-color: var(--mark); }
+
+/* ---------- Prose (detail + policy pages) ---------- */
+.prose { max-width: 72ch; display: grid; gap: 16px; }
+.prose h2 { margin-top: 28px; font-size: 1.5rem; }
+.prose h3 { margin-top: 12px; }
+.prose ul { padding-left: 20px; display: grid; gap: 6px; }
+.prose p, .prose li { color: var(--ink); }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: clamp(28px, 5vw, 64px); align-items: start; }
+@media (max-width: 900px) { .detail { grid-template-columns: minmax(0, 1fr); } }
+.side { display: grid; gap: 16px; position: sticky; top: calc(90px + env(safe-area-inset-top, 0px)); }
+@media (max-width: 900px) { .side { position: static; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 10px; }
+.panel h3 { font-size: 1rem; font-family: var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; color: var(--accent); }
+.panel p, .panel li { font-size: 0.93rem; color: var(--muted); }
+.panel ul { list-style: none; display: grid; gap: 8px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 0.93rem; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td code, .mono { font-family: var(--f-mono); font-size: 0.88em; }
+
+/* ---------- Interactive tools ---------- */
+.tool { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(18px, 3vw, 28px); display: grid; gap: 18px; }
+.tool-result { border-top: 1px dashed var(--line); padding-top: 18px; display: grid; gap: 12px; }
+.tool-result[hidden] { display: none; }
+
+/* ---------- Forms ---------- */
+form { display: grid; gap: 18px; }
+.row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px; }
+label { display: grid; gap: 6px; font-weight: 600; font-size: 0.9rem; }
+label small { font-weight: 400; color: var(--muted); }
+input, select, textarea {
+  font: 400 1rem var(--f-body); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: var(--r); padding: 11px 12px; width: 100%; min-height: 44px;
+}
+input:hover, select:hover, textarea:hover { border-color: var(--muted); }
+textarea { min-height: 130px; resize: vertical; }
+.check { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; font-size: 0.92rem; color: var(--muted); }
+.check input { width: 20px; height: 20px; min-height: 0; margin-top: 3px; flex: none; accent-color: var(--accent); }
+.form-msg { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 18px 20px; border-radius: var(--r); display: grid; gap: 10px; }
+.form-msg.err { border-left-color: var(--mark); }
+.form-msg pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: var(--f-mono); font-size: 0.82rem; background: var(--bg); border: 1px solid var(--line); padding: 12px; border-radius: var(--r); }
+.ph { font-family: var(--f-mono); font-size: 0.9em; background: var(--accent-soft); padding: 1px 6px; border-radius: 2px; word-break: break-word; }
+
+/* ---------- FAQ ---------- */
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+details + details { margin-top: 10px; }
+summary { cursor: pointer; padding: 16px 20px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-family: var(--f-mono); font-size: 1.3rem; color: var(--accent); flex: none; }
+details[open] summary::after { content: "–"; }
+details > div { padding: 0 20px 18px; color: var(--muted); max-width: 70ch; }
+
+/* ---------- Team / portfolio placeholders ---------- */
+.person { text-align: left; }
+.avatar { width: 72px; height: 72px; border-radius: 50%; background: var(--accent-soft); border: 1px dashed var(--accent); display: grid; place-items: center; color: var(--accent); }
+.slot { border: 1px dashed var(--muted); background: transparent; }
+
+/* ---------- Footer ---------- */
+.site-footer { background: var(--deep); color: var(--on-deep); padding-block: 56px 28px; margin-top: 0; }
+.site-footer a { color: var(--on-deep); text-decoration: none; }
+.site-footer a:hover { color: var(--on-deep-accent); text-decoration: underline; }
+.foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
+@media (max-width: 860px) { .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .foot-grid { grid-template-columns: minmax(0, 1fr); } }
+.foot-grid h4 { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-deep-accent); margin-bottom: 14px; font-weight: 500; }
+.foot-grid ul { list-style: none; display: grid; gap: 8px; font-size: 0.93rem; }
+.foot-brand p { color: var(--on-deep-muted); font-size: 0.93rem; margin-top: 12px; max-width: 34ch; }
+.foot-bottom { margin-top: 40px; padding-top: 22px; border-top: 1px solid rgba(232, 240, 244, 0.16); color: var(--on-deep-muted); font-size: 0.82rem; display: grid; gap: 10px; }
+
+.wa-fab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40; background: #1FAF5A; color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 999px; font-weight: 600; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+
+/* ---------- Chat assistant ---------- */
+.chat-fab {
+  position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 70;
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px;
+  padding: 13px 20px; font: 600 0.95rem var(--f-body); box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+}
+.chat-fab:hover { filter: brightness(1.08); }
+.chat-fab[hidden], .chat-panel[hidden] { display: none; }
+.chat-panel {
+  position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 80;
+  width: min(390px, calc(100vw - 32px)); height: min(580px, calc(100vh - 32px - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px)));
+  display: flex; flex-direction: column; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 16px 48px rgba(0, 0, 0, .3); overflow: hidden;
+}
+.chat-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; background: var(--deep); color: var(--on-deep); }
+.chat-head b { display: block; font-family: var(--f-display); font-weight: 500; font-size: 1.05rem; }
+.chat-head small { color: var(--on-deep-muted); font-size: 0.78rem; }
+.chat-x { background: transparent; border: 1px solid rgba(232, 240, 244, .3); color: var(--on-deep); width: 34px; height: 34px; border-radius: 4px; cursor: pointer; display: grid; place-items: center; flex: none; }
+.chat-log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); min-height: 0; }
+.chat-msg { max-width: 88%; display: grid; gap: 8px; }
+.chat-msg p { margin: 0; padding: 10px 13px; border-radius: 6px; font-size: 0.93rem; line-height: 1.5; overflow-wrap: anywhere; }
+.chat-msg.bot { align-self: flex-start; }
+.chat-msg.bot p { background: var(--surface); border: 1px solid var(--line); }
+.chat-msg.user { align-self: flex-end; }
+.chat-msg.user p { background: var(--accent); color: var(--accent-ink); }
+.chat-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat-links a { font-size: 0.82rem; font-weight: 600; text-decoration: none; padding: 5px 10px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); background: var(--surface); }
+.chat-links a:hover { background: var(--accent-soft); }
+.chat-chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--surface); flex: none; }
+.chat-chip { flex: none; white-space: nowrap; font: 500 0.82rem var(--f-body); padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); cursor: pointer; }
+.chat-chip:hover { border-color: var(--accent); color: var(--accent); }
+.chat-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); flex: none; }
+.chat-form input { flex: 1; min-width: 0; }
+.chat-form .btn { padding: 8px 16px; }
+.chat-note { margin: 0; padding: 0 12px 10px; font-size: 0.72rem; color: var(--muted); flex: none; }
+.typing p { display: inline-flex; gap: 4px; align-items: center; }
+.typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite; }
+.typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+/* WhatsApp button sits on the left so it never overlaps the chat button */
+.wa-fab { right: auto; left: max(16px, env(safe-area-inset-left, 0px)); }
+@media (max-width: 480px) { .chat-panel { right: 8px; left: 8px; width: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); } }
+</style>
+<style>:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="index.html" aria-label="Researchsphere home"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 12l5.5 8-5.5 8-5.5-8z" fill="var(--mark)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span><span class="brand-name">RESEARCHSPHERE</span><span class="brand-sub">Research &amp; Scientific Consultancy</span></span></a>
+<nav class="nav" id="site-nav" aria-label="Main" data-open="false"><a class="nl" href="index.html">Home</a><a class="nl" href="about.html">About</a><a class="nl" href="services.html">Services</a><a class="nl" href="process.html">Process</a><a class="nl" href="resources.html">Resources</a><a class="nl" href="portfolio.html">Portfolio</a><a class="nl" href="faq.html">FAQ</a><a class="btn nav-cta" href="contact.html">Request a consultation</a></nav>
+<div class="head-tools">
+<button class="icon-btn" id="theme-btn" type="button" aria-label="Switch light or dark theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+<button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></div></header><main id="main"><div class="pagehead"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / <a href="services.html">Services</a> / <span aria-current="page">Systematic Reviews & Meta-analysis</span></div><h1>Systematic Reviews & Meta-analysis</h1><p class="lead">Evidence synthesis, systematic review methodology, literature searches, screening workflows, risk-of-bias assessment and meta-analysis support.</p></div></div><section class="sec "><div class="wrap"><div class="detail"><div class="prose">
+<p style="font-size:1.1rem">A systematic review is only as reliable as its method. We help you define the question, search comprehensively, screen transparently, appraise bias and synthesise the evidence, reporting every step as PRISMA 2020 expects.</p>
+<h2>Who this is for</h2><ul class="ticks"><li>Teams starting a systematic review or meta-analysis.</li><li>Researchers who need a reproducible search and screening workflow.</li><li>Authors who need pooled estimates and heterogeneity analysis.</li></ul>
+<h2>What is included</h2><ul class="ticks"><li>Review question in PICO or PECO form and eligibility criteria.</li><li>Protocol writing (PRISMA-P), and guidance on registering it, for example on PROSPERO.</li><li>Search strategy for PubMed/MEDLINE, Embase, Cochrane Library, Scopus and other databases.</li><li>Screening workflow with duplicate removal and a PRISMA flow diagram.</li><li>Data extraction forms and checks.</li><li>Risk of bias using RoB 2, ROBINS-I, Newcastle-Ottawa Scale or QUADAS-2 as appropriate.</li><li>Meta-analysis: fixed and random effects, I² and heterogeneity, subgroup analysis, funnel plots.</li><li>Certainty of evidence using GRADE.</li></ul>
+<h2>What we need from you</h2><ul class="ticks"><li>A draft question and your clinical context.</li><li>Your target journal, if known.</li><li>Access to full texts where you hold subscriptions.</li><li>Two reviewers from your team for independent screening, where required by the method.</li></ul>
+<h2>Deliverables</h2><ul class="ticks"><li>Protocol document.</li><li>Documented search strategies and results.</li><li>Screening and extraction spreadsheets.</li><li>Risk of bias tables and figures.</li><li>Forest plots, funnel plots and summary tables.</li><li>Methods and results text aligned to PRISMA 2020.</li></ul>
+<h2>Indicative timelines</h2>
+<div class="table-wrap"><table><thead><tr><th>Work</th><th>Typical duration</th></tr></thead><tbody><tr><td>Protocol and search strategy</td><td>2 to 4 weeks</td></tr><tr><td>Screening and extraction</td><td>4 to 10 weeks, depending on volume</td></tr><tr><td>Meta-analysis and reporting</td><td>2 to 4 weeks</td></tr></tbody></table></div>
+<p style="color:var(--muted);font-size:.92rem">Timelines depend on scope, data quality and how quickly feedback arrives. The agreed schedule is confirmed in your quotation.</p>
+<div class="callout"><b>Please note.</b> Registration of a protocol is done in the review team's name. Independent dual screening should involve people from your team, as most journals expect it.</div>
+</div>
+<aside class="side"><div class="panel"><svg class="svc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2 2"/><path d="M5 7h9"/><rect x="8.5" y="5.5" width="3" height="3"/><path d="M8 12h10"/><rect x="12.5" y="10.5" width="3" height="3"/><path d="M10 17l3-2 3 2-3 2z"/></svg><h3>Start this service</h3><p>Tell us about your project and we will confirm scope, timeline and cost privately.</p><a class="btn" href="contact.html?service=service-systematic-reviews.html">Request a consultation</a></div>
+<div class="panel"><h3>Related services</h3><ul><li><a href="service-medical-writing.html">Academic Medical Writing</a></li><li><a href="service-biostatistics.html">Biostatistics & Data Analysis</a></li><li><a href="service-publication-support.html">Publication Support</a></li></ul></div></aside></div></div></section><section class="sec deep"><div class="wrap split" style="align-items:center">
+<div class="stack"><h2>Let's advance your research together.</h2><p style="color:var(--on-deep-muted)">Have a research idea, thesis, manuscript or statistical analysis requirement? Share your project details and we will suggest the right service.</p></div>
+<div class="btn-row" style="justify-content:flex-start"><a class="btn on-deep" href="contact.html">Request a consultation</a></div>
+</div></section></main><footer class="site-footer"><div class="wrap">
+<div class="foot-grid">
+<div class="foot-brand"><div class="brand" style="color:var(--on-deep)"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 12l5.5 8-5.5 8-5.5-8z" fill="var(--mark)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="brand-name">RESEARCHSPHERE</span></div>
+<p>Medical Writing, Research & Scientific Consultancy</p><p>From Research Question to Scientific Publication.</p></div>
+<div><h4>Website</h4><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About Us</a></li><li><a href="services.html">Our Services</a></li><li><a href="resources.html">Research Resources</a></li><li><a href="portfolio.html">Portfolio</a></li><li><a href="team.html">Team</a></li><li><a href="contact.html">Contact Us</a></li></ul></div>
+<div><h4>Services</h4><ul><li><a href="service-medical-writing.html">Academic Medical Writing</a></li><li><a href="service-biostatistics.html">Biostatistics & Data Analysis</a></li><li><a href="service-systematic-reviews.html">Systematic Reviews & Meta-analysis</a></li><li><a href="service-publication-support.html">Publication Support</a></li><li><a href="service-clinical-consultancy.html">Clinical Research Consultancy</a></li></ul></div>
+<div><h4>Policies</h4><ul><li><a href="ethics.html">Ethics &amp; Authorship</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms and Conditions</a></li><li><a href="confidentiality.html">Confidentiality Policy</a></li><li><a href="revision-policy.html">Service and Revision Policy</a></li></ul></div>
+</div>
+<div class="foot-bottom"><span>&copy; <span id="yr">2026</span> Researchsphere. All rights reserved.</span>
+<span>Researchsphere provides scientific, methodological, statistical and editorial consultancy. Research ownership, data integrity, authorship decisions and final academic responsibility remain with the respective researchers.</span></div>
+</div></footer><script>/* Researchsphere — small, dependency-free behaviours. */
+(function () {
+  var root = document.documentElement;
+
+  /* Theme toggle (remembered per browser; works without storage) */
+  try { var saved = localStorage.getItem("rs-theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  var themeBtn = document.getElementById("theme-btn");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var cur = root.getAttribute("data-theme");
+      if (!cur) cur = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      var next = cur === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("rs-theme", next); } catch (e) {}
+    });
+  }
+
+  /* Mobile menu */
+  var menuBtn = document.getElementById("menu-btn");
+  var nav = document.getElementById("site-nav");
+  if (menuBtn && nav) {
+    menuBtn.addEventListener("click", function () {
+      var open = nav.getAttribute("data-open") === "true";
+      nav.setAttribute("data-open", open ? "false" : "true");
+      menuBtn.setAttribute("aria-expanded", open ? "false" : "true");
+    });
+  }
+
+  var yr = document.getElementById("yr");
+  if (yr) yr.textContent = new Date().getFullYear();
+
+  /* Which service do I need? */
+  var svcMap = {
+    idea: { t: "Start with Clinical Research Consultancy", why: "Refining the idea into a researchable question, checking feasibility and choosing a design comes first.", links: [["Clinical Research Consultancy", "service-clinical-consultancy.html"]] },
+    protocol: { t: "Clinical Research Consultancy", why: "Protocol development, case report forms, consent documents and ethics committee submissions.", links: [["Clinical Research Consultancy", "service-clinical-consultancy.html"]] },
+    sample: { t: "Biostatistics & Data Analysis", why: "Sample size calculation and a data collection plan, ideally reviewed alongside your protocol.", links: [["Biostatistics & Data Analysis", "service-biostatistics.html"], ["Clinical Research Consultancy", "service-clinical-consultancy.html"]] },
+    data: { t: "Biostatistics & Data Analysis", why: "Data cleaning, the right statistical tests, interpretation and publication-quality tables and figures.", links: [["Biostatistics & Data Analysis", "service-biostatistics.html"]] },
+    review: { t: "Systematic Reviews & Meta-analysis", why: "Protocol, search strategy, screening, risk-of-bias assessment and meta-analysis.", links: [["Systematic Reviews & Meta-analysis", "service-systematic-reviews.html"]] },
+    write: { t: "Academic Medical Writing", why: "Manuscript drafting support and scientific editing, usually after the analysis is complete.", links: [["Academic Medical Writing", "service-medical-writing.html"], ["Biostatistics & Data Analysis", "service-biostatistics.html"]] },
+    submit: { t: "Publication Support", why: "Journal selection, formatting, reference management and submission documents.", links: [["Publication Support", "service-publication-support.html"]] },
+    reviewer: { t: "Publication Support", why: "Structured, point-by-point responses to reviewer comments, with statistical or methodological support where needed.", links: [["Publication Support", "service-publication-support.html"], ["Biostatistics & Data Analysis", "service-biostatistics.html"]] },
+    unsure: { t: "Tell us about your project", why: "Share what you have. We will suggest the most useful service and tell you what we need to see.", links: [["Request a consultation", "contact.html"]] }
+  };
+  var stageSel = document.getElementById("stage-select");
+  var stageOut = document.getElementById("stage-result");
+  if (stageSel && stageOut) {
+    stageSel.addEventListener("change", function () {
+      var m = svcMap[stageSel.value];
+      if (!m) { stageOut.hidden = true; return; }
+      var html = "<h3></h3><p></p><div class=\"btn-row\"></div>";
+      stageOut.innerHTML = html;
+      stageOut.querySelector("h3").textContent = m.t;
+      stageOut.querySelector("p").textContent = m.why;
+      var row = stageOut.querySelector(".btn-row");
+      m.links.forEach(function (l, i) {
+        var a = document.createElement("a");
+        a.className = "btn" + (i ? " ghost" : "");
+        a.href = l[1];
+        a.textContent = l[0];
+        row.appendChild(a);
+      });
+      stageOut.hidden = false;
+    });
+  }
+
+  /* Reporting guideline finder */
+  var guides = {
+    rct: ["CONSORT 2010", "Randomised controlled trials", "https://www.equator-network.org/reporting-guidelines/consort/", "Also see SPIRIT for the trial protocol."],
+    obs: ["STROBE", "Cohort, case-control and cross-sectional studies", "https://www.equator-network.org/reporting-guidelines/strobe/", "Choose the matching STROBE checklist for your design."],
+    case: ["CARE", "Case reports", "https://www.equator-network.org/reporting-guidelines/care/", "Obtain written patient consent before submission."],
+    sr: ["PRISMA 2020", "Systematic reviews and meta-analyses", "https://www.equator-network.org/reporting-guidelines/prisma/", "Use PRISMA-P for the review protocol."],
+    diag: ["STARD", "Diagnostic accuracy studies", "https://www.equator-network.org/reporting-guidelines/stard/", "Report the reference standard and flow of participants."],
+    pred: ["TRIPOD", "Prediction model development or validation", "https://www.equator-network.org/reporting-guidelines/tripod-statement/", "Use TRIPOD+AI where machine learning methods are involved."],
+    qual: ["COREQ or SRQR", "Qualitative research", "https://www.equator-network.org/reporting-guidelines/srqr/", "COREQ suits interviews and focus groups; SRQR suits qualitative studies generally."],
+    qi: ["SQUIRE 2.0", "Quality improvement studies", "https://www.equator-network.org/reporting-guidelines/squire/", "Describe the context, intervention and measures."],
+    econ: ["CHEERS 2022", "Health economic evaluations", "https://www.equator-network.org/reporting-guidelines/cheers/", "Report costs, outcomes and uncertainty."],
+    animal: ["ARRIVE 2.0", "Animal research", "https://www.equator-network.org/reporting-guidelines/improving-bioscience-research-reporting-the-arrive-guidelines-for-reporting-animal-research/", "Include ethics approval and housing details."]
+  };
+  var gSel = document.getElementById("guide-select");
+  var gOut = document.getElementById("guide-result");
+  if (gSel && gOut) {
+    gSel.addEventListener("change", function () {
+      var g = guides[gSel.value];
+      if (!g) { gOut.hidden = true; return; }
+      gOut.innerHTML = "<h3></h3><p></p><p class=\"mono\"></p><div><a class=\"btn ghost\" target=\"_blank\" rel=\"noopener\">Open checklist on EQUATOR Network</a></div>";
+      gOut.querySelector("h3").textContent = g[0];
+      gOut.querySelectorAll("p")[0].textContent = "Applies to: " + g[1] + ".";
+      gOut.querySelectorAll("p")[1].textContent = g[3];
+      gOut.querySelector("a").href = g[2];
+      gOut.hidden = false;
+    });
+  }
+
+  /* Enquiry form */
+  var form = document.getElementById("enquiry");
+  var msg = document.getElementById("form-feedback");
+  function showMsg(kind, title, text, summary) {
+    if (!msg) return;
+    msg.innerHTML = "";
+    var box = document.createElement("div");
+    box.className = "form-msg" + (kind === "err" ? " err" : "");
+    box.setAttribute("role", "status");
+    var h = document.createElement("h3"); h.textContent = title; box.appendChild(h);
+    var p = document.createElement("p"); p.textContent = text; box.appendChild(p);
+    if (summary) {
+      var pre = document.createElement("pre"); pre.id = "summary-text"; pre.textContent = summary; box.appendChild(pre);
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost"; b.textContent = "Copy enquiry text";
+      b.addEventListener("click", function () {
+        function fallback() { var r = document.createRange(); r.selectNodeContents(pre); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected. Press Ctrl+C to copy"; }
+        try { navigator.clipboard.writeText(summary).then(function () { b.textContent = "Copied"; }, fallback); } catch (e) { fallback(); }
+      });
+      box.appendChild(b);
+    }
+    msg.appendChild(box);
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  if (form) {
+    try {
+      var q = new URLSearchParams(window.location.search).get("service");
+      var names = {
+        "service-medical-writing.html": "Academic Medical Writing",
+        "service-biostatistics.html": "Biostatistics & Data Analysis",
+        "service-systematic-reviews.html": "Systematic Reviews & Meta-analysis",
+        "service-publication-support.html": "Publication Support",
+        "service-clinical-consultancy.html": "Clinical Research Consultancy"
+      };
+      var sel = document.getElementById("f-service");
+      if (q && names[q] && sel) sel.value = names[q];
+    } catch (e) {}
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      var data = {};
+      new FormData(form).forEach(function (v, k) { data[k] = v; });
+      var lines = [
+        "New enquiry — Researchsphere",
+        "Name: " + data.name, "Email: " + data.email, "Phone/WhatsApp: " + (data.phone || "-"),
+        "Role: " + data.role, "Institution: " + (data.institution || "-"),
+        "Service: " + data.service, "Stage: " + data.stage, "Target date: " + (data.deadline || "-"),
+        "", "Project details:", data.details
+      ];
+      var summary = lines.join("\n");
+      var endpoint = form.getAttribute("data-endpoint");
+      if (endpoint) {
+        fetch(endpoint, { method: "POST", headers: { "Accept": "application/json", "Content-Type": "application/json" }, body: JSON.stringify(data) })
+          .then(function (r) { if (!r.ok) throw new Error("bad"); form.reset(); showMsg("ok", "Thank you. Your enquiry has been sent.", "We will review your project details and reply with the most suitable service and next steps."); })
+          .catch(function () { showMsg("err", "We could not send your enquiry.", "Please copy the text below and email it to us, or try again in a few minutes.", summary); });
+      } else {
+        showMsg("ok", "Enquiry prepared. It has not been sent.", "This site is not connected to an inbox yet. Copy the text below and send it to the email address shown on this page.", summary);
+      }
+    });
+  }
+})();
+</script><script>window.RS={"email": "[Official business email]", "phone": "[Business contact number]", "whatsapp": ""}</script><script>/* Researchsphere assistant: a rule-based FAQ chatbot that runs fully in the browser.
+   Edit the KB array below to change or add answers. */
+(function () {
+  var RS = window.RS || {};
+  var single = !!document.querySelector("[data-page]");
+  function href(slug, qs) {
+    if (single) return "#" + slug + (qs ? "/" + qs : "");
+    return slug + ".html" + (qs ? "?service=" + qs + ".html" : "");
+  }
+  function real(v) { return v && v.charAt(0) !== "["; }
+  var emailTxt = real(RS.email) ? RS.email : "the email address on our Contact page";
+
+  var SERVICES_LINKS = [["Academic Medical Writing", "service-medical-writing"], ["Biostatistics & Data Analysis", "service-biostatistics"], ["Systematic Reviews & Meta-analysis", "service-systematic-reviews"], ["Publication Support", "service-publication-support"], ["Clinical Research Consultancy", "service-clinical-consultancy"]];
+
+  var KB = [
+    { k: ["hello", "hi", "hey", "good morning", "good evening", "namaste"], a: "Hello! I can answer questions about Researchsphere's services, process, confidentiality and how to get started. What would you like to know?" },
+    { k: ["service", "offer", "what do you do", "help with", "provide", "support"], a: "We offer five services: academic medical writing, biostatistics and data analysis, systematic reviews and meta-analysis, publication support, and clinical research consultancy. You can use one on its own or combine them.", l: SERVICES_LINKS },
+    { k: ["writing", "manuscript", "edit", "case report", "article", "review article", "language"], a: "Our medical writing service covers manuscript editing, case reports, original research articles, review articles and academic document support. You remain the author and are responsible for the content.", l: [["Academic Medical Writing", "service-medical-writing"]] },
+    { k: ["statistic", "spss", "sample size", "data analysis", "regression", "biostat", "analysis", "p value", "r software"], a: "We support sample size calculation, data management, statistical analysis in SPSS or R, interpretation of results, and publication-quality tables and figures. Please send de-identified data only.", l: [["Biostatistics & Data Analysis", "service-biostatistics"]] },
+    { k: ["systematic", "meta-analysis", "meta analysis", "prisma", "prospero", "risk of bias", "search strategy"], a: "Yes, we support systematic reviews and meta-analysis: protocol, search strategy, screening workflow, risk-of-bias assessment, evidence synthesis and statistical support.", l: [["Systematic Reviews & Meta-analysis", "service-systematic-reviews"]] },
+    { k: ["journal", "submission", "submit", "reviewer", "revision", "format", "reference", "publication support"], a: "Publication support includes journal selection, manuscript formatting, reference management, submission documents and help with responding to reviewers.", l: [["Publication Support", "service-publication-support"]] },
+    { k: ["protocol", "synopsis", "ethics", "ethical", "crf", "case report form", "study design", "consent", "idea", "topic"], a: "Our clinical research consultancy helps with research protocols, study design, case report forms, methodology and ethics documentation. You can also come to us with only a research idea.", l: [["Clinical Research Consultancy", "service-clinical-consultancy"]] },
+    { k: ["thesis", "md", "ms ", "dnb", "dissertation", "postgraduate", "pg "], a: "Yes. For MD, MS and DNB theses we provide research methodology consultation, statistical analysis, scientific editing, formatting and publication-related support. The thesis remains your own work.", l: [["Ethics & Authorship", "ethics"], ["Request a consultation", "contact"]] },
+    { k: ["guarantee", "pubmed", "scopus", "accept", "indexed", "indexing", "impact factor"], a: "No. Publication decisions are made independently by journal editors and reviewers, so we cannot guarantee acceptance or indexing. We help with journal selection, manuscript improvement and submission support.", l: [["Publication Support", "service-publication-support"]] },
+    { k: ["confiden", "privacy", "secure", "safe", "data protection", "nda", "patient data"], a: "We treat client documents and research information as confidential and follow agreed confidentiality arrangements and applicable data-protection requirements. Please do not send identifiable patient information. We can sign an NDA on request.", l: [["Confidentiality Policy", "confidentiality"], ["Privacy Policy", "privacy"]] },
+    { k: ["price", "cost", "fee", "charge", "quotation", "quote", "how much", "rate", "payment"], a: "Cost depends on the scope and timeline. After we review your requirements, we send a quotation with deliverables, timeline and terms. Nothing starts until you accept it.", l: [["Request a quotation", "contact"]] },
+    { k: ["how long", "time", "turnaround", "deadline", "days", "weeks", "urgent", "duration"], a: "Timelines depend on the service, the scope and the quality of your data. Each service page shows indicative durations, and the agreed schedule is confirmed in your quotation. Tell us your deadline when you enquire.", l: [["See services", "services"]] },
+    { k: ["process", "workflow", "how it work", "steps", "how do you work", "how does it work", "start"], a: "Our process has eight steps: enquiry, project assessment, expert allocation, quotation and agreement, project execution, quality assurance, final delivery and post-delivery support.", l: [["See our process", "process"]] },
+    { k: ["author", "ownership", "own", "ghost", "credit", "name on"], a: "The researcher retains ownership of the research, data, findings and academic decisions. Authorship follows ICMJE criteria and is decided by you and your co-authors. Our contribution is acknowledged according to journal policy.", l: [["Ethics & Authorship", "ethics"]] },
+    { k: ["online", "consultation", "call", "meeting", "zoom", "video", "appointment", "book"], a: "Yes. Research consultations and project discussions can be held online, subject to scheduling. Send us an enquiry with your preferred time.", l: [["Request a consultation", "contact"]] },
+    { k: ["only one", "single service", "individual", "just statistics", "only statistics", "only editing"], a: "Yes. You can request any single service, such as an individual consultation, statistical analysis, manuscript editing or protocol review.", l: [["Our services", "services"]] },
+    { k: ["who can", "who do you", "eligible", "doctor", "faculty", "phd", "student", "resident", "nurse", "dentist", "physio"], a: "We work with healthcare professionals, medical postgraduate students and residents, faculty, clinical and academic researchers, PhD scholars, and public health and allied health researchers.", l: [["About us", "about"]] },
+    { k: ["team", "expert", "who will work", "qualification", "statistician"], a: "Each project is matched with the appropriate scientific or statistical expertise after assessment. You can see our team on the Team page.", l: [["Team", "team"]] },
+    { k: ["sample", "portfolio", "example", "previous work", "testimonial"], a: "Anonymised samples of our work are on the Portfolio page. We share client work only with permission.", l: [["Portfolio", "portfolio"]] },
+    { k: ["contact", "email", "phone", "whatsapp", "number", "reach", "address", "location"], a: "You can reach us through the enquiry form on the Contact page, or by email at " + emailTxt + ". We are based in India and work with researchers across India and internationally.", l: [["Contact us", "contact"]] },
+    { k: ["resource", "checklist", "guideline", "consort", "strobe", "free"], a: "Our Resources page has a reporting guideline finder, sample size inputs by study design, and a ten-point pre-submission checklist.", l: [["Research resources", "resources"]] },
+    { k: ["thank", "thanks", "ok", "great", "bye"], a: "You're welcome. If you would like to take this further, you can send us your project details and we will suggest the right service.", l: [["Request a consultation", "contact"]] }
+  ];
+
+  var CHIPS = ["What services do you offer?", "Can you guarantee publication?", "Is my data confidential?", "How does the process work?", "Do you help with MD/MS theses?", "How do I get a quotation?"];
+  var FALLBACK = { a: "I do not have a clear answer to that. A member of our team can answer it properly. Please send us your question and project details.", l: [["Ask our team", "contact"], ["Read the FAQ", "faq"]] };
+
+  function norm(s) { return " " + s.toLowerCase().replace(/[^a-z0-9\s\-]/g, " ").replace(/\s+/g, " ") + " "; }
+  function answer(q) {
+    var t = norm(q), best = null, score = 0;
+    KB.forEach(function (e) {
+      var s = 0;
+      e.k.forEach(function (key) { if (t.indexOf(key.length < 4 ? " " + key.trim() + " " : key) > -1) s += key.length > 6 ? 2 : 1; });
+      if (s > score) { score = s; best = e; }
+    });
+    return score > 0 ? best : FALLBACK;
+  }
+
+  /* ---------- UI ---------- */
+  var KEY = "rs-chat";
+  var log = [];
+  try { log = JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) { log = []; }
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(log.slice(-40))); } catch (e) {} }
+
+  var fab = document.createElement("button");
+  fab.type = "button"; fab.className = "chat-fab"; fab.id = "chat-fab";
+  fab.setAttribute("aria-label", "Open chat assistant"); fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-controls", "chat-panel");
+  fab.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg><span>Ask us</span>';
+
+  var panel = document.createElement("section");
+  panel.id = "chat-panel"; panel.className = "chat-panel"; panel.hidden = true;
+  panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Researchsphere assistant");
+  panel.innerHTML =
+    '<div class="chat-head"><div><b>Research assistant</b><small>Automated answers about Researchsphere</small></div>' +
+    '<button type="button" class="chat-x" aria-label="Close chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>' +
+    '<div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>' +
+    '<div class="chat-chips" id="chat-chips"></div>' +
+    '<form class="chat-form" id="chat-form" autocomplete="off"><input id="chat-input" type="text" placeholder="Type your question" aria-label="Your question" maxlength="300"><button class="btn" type="submit" aria-label="Send">Send</button></form>' +
+    '<p class="chat-note">Automated assistant. It cannot give scientific advice. Do not share patient details here.</p>';
+  document.body.appendChild(panel);
+  document.body.appendChild(fab);
+
+  var logEl = panel.querySelector("#chat-log"), chipsEl = panel.querySelector("#chat-chips"), form = panel.querySelector("#chat-form"), input = panel.querySelector("#chat-input");
+
+  function addMsg(role, text, links, store) {
+    var m = document.createElement("div"); m.className = "chat-msg " + role;
+    var p = document.createElement("p"); p.textContent = text; m.appendChild(p);
+    if (links && links.length) {
+      var row = document.createElement("div"); row.className = "chat-links";
+      links.forEach(function (l) {
+        var a = document.createElement("a"); a.textContent = l[0]; a.href = href(l[1]);
+        a.addEventListener("click", function () { if (single) panel.hidden = false; });
+        row.appendChild(a);
+      });
+      m.appendChild(row);
+    }
+    logEl.appendChild(m); logEl.scrollTop = logEl.scrollHeight;
+    if (store !== false) { log.push({ r: role, t: text, l: links || null }); save(); }
+  }
+  function typing() {
+    var m = document.createElement("div"); m.className = "chat-msg bot typing"; m.innerHTML = "<p><span></span><span></span><span></span></p>"; logEl.appendChild(m); logEl.scrollTop = logEl.scrollHeight; return m;
+  }
+  function ask(q) {
+    q = q.trim(); if (!q) return;
+    addMsg("user", q);
+    var ty = typing();
+    var r = answer(q);
+    setTimeout(function () { ty.remove(); addMsg("bot", r.a, r.l); }, 450);
+  }
+  function renderChips() {
+    chipsEl.innerHTML = "";
+    CHIPS.forEach(function (c) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chat-chip"; b.textContent = c;
+      b.addEventListener("click", function () { ask(c); }); chipsEl.appendChild(b);
+    });
+  }
+  if (log.length) { log.forEach(function (m) { addMsg(m.r, m.t, m.l, false); }); }
+  else { addMsg("bot", "Hello. I can answer questions about our services, process, confidentiality and how to get started. Pick a question below or type your own.", null, true); }
+  renderChips();
+
+  function open() { panel.hidden = false; fab.setAttribute("aria-expanded", "true"); fab.hidden = true; setTimeout(function () { input.focus(); }, 30); logEl.scrollTop = logEl.scrollHeight; }
+  function close() { panel.hidden = true; fab.hidden = false; fab.setAttribute("aria-expanded", "false"); fab.focus(); }
+  fab.addEventListener("click", open);
+  panel.querySelector(".chat-x").addEventListener("click", close);
+  panel.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+  form.addEventListener("submit", function (e) { e.preventDefault(); var v = input.value; input.value = ""; ask(v); });
+})();
+</script>
+</body>
+</html>
