@@ -302,6 +302,50 @@ details > div { padding: 0 20px 18px; color: var(--muted); max-width: 70ch; }
 .wa-fab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40; background: #1FAF5A; color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 999px; font-weight: 600; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+
+/* ---------- Chat assistant ---------- */
+.chat-fab {
+  position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 70;
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px;
+  padding: 13px 20px; font: 600 0.95rem var(--f-body); box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+}
+.chat-fab:hover { filter: brightness(1.08); }
+.chat-fab[hidden], .chat-panel[hidden] { display: none; }
+.chat-panel {
+  position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 80;
+  width: min(390px, calc(100vw - 32px)); height: min(580px, calc(100vh - 32px - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px)));
+  display: flex; flex-direction: column; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 16px 48px rgba(0, 0, 0, .3); overflow: hidden;
+}
+.chat-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; background: var(--deep); color: var(--on-deep); }
+.chat-head b { display: block; font-family: var(--f-display); font-weight: 500; font-size: 1.05rem; }
+.chat-head small { color: var(--on-deep-muted); font-size: 0.78rem; }
+.chat-x { background: transparent; border: 1px solid rgba(232, 240, 244, .3); color: var(--on-deep); width: 34px; height: 34px; border-radius: 4px; cursor: pointer; display: grid; place-items: center; flex: none; }
+.chat-log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); min-height: 0; }
+.chat-msg { max-width: 88%; display: grid; gap: 8px; }
+.chat-msg p { margin: 0; padding: 10px 13px; border-radius: 6px; font-size: 0.93rem; line-height: 1.5; overflow-wrap: anywhere; }
+.chat-msg.bot { align-self: flex-start; }
+.chat-msg.bot p { background: var(--surface); border: 1px solid var(--line); }
+.chat-msg.user { align-self: flex-end; }
+.chat-msg.user p { background: var(--accent); color: var(--accent-ink); }
+.chat-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat-links a { font-size: 0.82rem; font-weight: 600; text-decoration: none; padding: 5px 10px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); background: var(--surface); }
+.chat-links a:hover { background: var(--accent-soft); }
+.chat-chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--surface); flex: none; }
+.chat-chip { flex: none; white-space: nowrap; font: 500 0.82rem var(--f-body); padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); cursor: pointer; }
+.chat-chip:hover { border-color: var(--accent); color: var(--accent); }
+.chat-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); flex: none; }
+.chat-form input { flex: 1; min-width: 0; }
+.chat-form .btn { padding: 8px 16px; }
+.chat-note { margin: 0; padding: 0 12px 10px; font-size: 0.72rem; color: var(--muted); flex: none; }
+.typing p { display: inline-flex; gap: 4px; align-items: center; }
+.typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite; }
+.typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+/* WhatsApp button sits on the left so it never overlaps the chat button */
+.wa-fab { right: auto; left: max(16px, env(safe-area-inset-left, 0px)); }
+@media (max-width: 480px) { .chat-panel { right: 8px; left: 8px; width: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); } }
 </style>
 <style>:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}</style>
 </head>
@@ -480,6 +524,128 @@ details > div { padding: 0 20px 18px; color: var(--muted); max-width: 70ch; }
       }
     });
   }
+})();
+</script><script>window.RS={"email": "[Official business email]", "phone": "[Business contact number]", "whatsapp": ""}</script><script>/* Researchsphere assistant: a rule-based FAQ chatbot that runs fully in the browser.
+   Edit the KB array below to change or add answers. */
+(function () {
+  var RS = window.RS || {};
+  var single = !!document.querySelector("[data-page]");
+  function href(slug, qs) {
+    if (single) return "#" + slug + (qs ? "/" + qs : "");
+    return slug + ".html" + (qs ? "?service=" + qs + ".html" : "");
+  }
+  function real(v) { return v && v.charAt(0) !== "["; }
+  var emailTxt = real(RS.email) ? RS.email : "the email address on our Contact page";
+
+  var SERVICES_LINKS = [["Academic Medical Writing", "service-medical-writing"], ["Biostatistics & Data Analysis", "service-biostatistics"], ["Systematic Reviews & Meta-analysis", "service-systematic-reviews"], ["Publication Support", "service-publication-support"], ["Clinical Research Consultancy", "service-clinical-consultancy"]];
+
+  var KB = [
+    { k: ["hello", "hi", "hey", "good morning", "good evening", "namaste"], a: "Hello! I can answer questions about Researchsphere's services, process, confidentiality and how to get started. What would you like to know?" },
+    { k: ["service", "offer", "what do you do", "help with", "provide", "support"], a: "We offer five services: academic medical writing, biostatistics and data analysis, systematic reviews and meta-analysis, publication support, and clinical research consultancy. You can use one on its own or combine them.", l: SERVICES_LINKS },
+    { k: ["writing", "manuscript", "edit", "case report", "article", "review article", "language"], a: "Our medical writing service covers manuscript editing, case reports, original research articles, review articles and academic document support. You remain the author and are responsible for the content.", l: [["Academic Medical Writing", "service-medical-writing"]] },
+    { k: ["statistic", "spss", "sample size", "data analysis", "regression", "biostat", "analysis", "p value", "r software"], a: "We support sample size calculation, data management, statistical analysis in SPSS or R, interpretation of results, and publication-quality tables and figures. Please send de-identified data only.", l: [["Biostatistics & Data Analysis", "service-biostatistics"]] },
+    { k: ["systematic", "meta-analysis", "meta analysis", "prisma", "prospero", "risk of bias", "search strategy"], a: "Yes, we support systematic reviews and meta-analysis: protocol, search strategy, screening workflow, risk-of-bias assessment, evidence synthesis and statistical support.", l: [["Systematic Reviews & Meta-analysis", "service-systematic-reviews"]] },
+    { k: ["journal", "submission", "submit", "reviewer", "revision", "format", "reference", "publication support"], a: "Publication support includes journal selection, manuscript formatting, reference management, submission documents and help with responding to reviewers.", l: [["Publication Support", "service-publication-support"]] },
+    { k: ["protocol", "synopsis", "ethics", "ethical", "crf", "case report form", "study design", "consent", "idea", "topic"], a: "Our clinical research consultancy helps with research protocols, study design, case report forms, methodology and ethics documentation. You can also come to us with only a research idea.", l: [["Clinical Research Consultancy", "service-clinical-consultancy"]] },
+    { k: ["thesis", "md", "ms ", "dnb", "dissertation", "postgraduate", "pg "], a: "Yes. For MD, MS and DNB theses we provide research methodology consultation, statistical analysis, scientific editing, formatting and publication-related support. The thesis remains your own work.", l: [["Ethics & Authorship", "ethics"], ["Request a consultation", "contact"]] },
+    { k: ["guarantee", "pubmed", "scopus", "accept", "indexed", "indexing", "impact factor"], a: "No. Publication decisions are made independently by journal editors and reviewers, so we cannot guarantee acceptance or indexing. We help with journal selection, manuscript improvement and submission support.", l: [["Publication Support", "service-publication-support"]] },
+    { k: ["confiden", "privacy", "secure", "safe", "data protection", "nda", "patient data"], a: "We treat client documents and research information as confidential and follow agreed confidentiality arrangements and applicable data-protection requirements. Please do not send identifiable patient information. We can sign an NDA on request.", l: [["Confidentiality Policy", "confidentiality"], ["Privacy Policy", "privacy"]] },
+    { k: ["price", "cost", "fee", "charge", "quotation", "quote", "how much", "rate", "payment"], a: "Cost depends on the scope and timeline. After we review your requirements, we send a quotation with deliverables, timeline and terms. Nothing starts until you accept it.", l: [["Request a quotation", "contact"]] },
+    { k: ["how long", "time", "turnaround", "deadline", "days", "weeks", "urgent", "duration"], a: "Timelines depend on the service, the scope and the quality of your data. Each service page shows indicative durations, and the agreed schedule is confirmed in your quotation. Tell us your deadline when you enquire.", l: [["See services", "services"]] },
+    { k: ["process", "workflow", "how it work", "steps", "how do you work", "how does it work", "start"], a: "Our process has eight steps: enquiry, project assessment, expert allocation, quotation and agreement, project execution, quality assurance, final delivery and post-delivery support.", l: [["See our process", "process"]] },
+    { k: ["author", "ownership", "own", "ghost", "credit", "name on"], a: "The researcher retains ownership of the research, data, findings and academic decisions. Authorship follows ICMJE criteria and is decided by you and your co-authors. Our contribution is acknowledged according to journal policy.", l: [["Ethics & Authorship", "ethics"]] },
+    { k: ["online", "consultation", "call", "meeting", "zoom", "video", "appointment", "book"], a: "Yes. Research consultations and project discussions can be held online, subject to scheduling. Send us an enquiry with your preferred time.", l: [["Request a consultation", "contact"]] },
+    { k: ["only one", "single service", "individual", "just statistics", "only statistics", "only editing"], a: "Yes. You can request any single service, such as an individual consultation, statistical analysis, manuscript editing or protocol review.", l: [["Our services", "services"]] },
+    { k: ["who can", "who do you", "eligible", "doctor", "faculty", "phd", "student", "resident", "nurse", "dentist", "physio"], a: "We work with healthcare professionals, medical postgraduate students and residents, faculty, clinical and academic researchers, PhD scholars, and public health and allied health researchers.", l: [["About us", "about"]] },
+    { k: ["team", "expert", "who will work", "qualification", "statistician"], a: "Each project is matched with the appropriate scientific or statistical expertise after assessment. You can see our team on the Team page.", l: [["Team", "team"]] },
+    { k: ["sample", "portfolio", "example", "previous work", "testimonial"], a: "Anonymised samples of our work are on the Portfolio page. We share client work only with permission.", l: [["Portfolio", "portfolio"]] },
+    { k: ["contact", "email", "phone", "whatsapp", "number", "reach", "address", "location"], a: "You can reach us through the enquiry form on the Contact page, or by email at " + emailTxt + ". We are based in India and work with researchers across India and internationally.", l: [["Contact us", "contact"]] },
+    { k: ["resource", "checklist", "guideline", "consort", "strobe", "free"], a: "Our Resources page has a reporting guideline finder, sample size inputs by study design, and a ten-point pre-submission checklist.", l: [["Research resources", "resources"]] },
+    { k: ["thank", "thanks", "ok", "great", "bye"], a: "You're welcome. If you would like to take this further, you can send us your project details and we will suggest the right service.", l: [["Request a consultation", "contact"]] }
+  ];
+
+  var CHIPS = ["What services do you offer?", "Can you guarantee publication?", "Is my data confidential?", "How does the process work?", "Do you help with MD/MS theses?", "How do I get a quotation?"];
+  var FALLBACK = { a: "I do not have a clear answer to that. A member of our team can answer it properly. Please send us your question and project details.", l: [["Ask our team", "contact"], ["Read the FAQ", "faq"]] };
+
+  function norm(s) { return " " + s.toLowerCase().replace(/[^a-z0-9\s\-]/g, " ").replace(/\s+/g, " ") + " "; }
+  function answer(q) {
+    var t = norm(q), best = null, score = 0;
+    KB.forEach(function (e) {
+      var s = 0;
+      e.k.forEach(function (key) { if (t.indexOf(key.length < 4 ? " " + key.trim() + " " : key) > -1) s += key.length > 6 ? 2 : 1; });
+      if (s > score) { score = s; best = e; }
+    });
+    return score > 0 ? best : FALLBACK;
+  }
+
+  /* ---------- UI ---------- */
+  var KEY = "rs-chat";
+  var log = [];
+  try { log = JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) { log = []; }
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(log.slice(-40))); } catch (e) {} }
+
+  var fab = document.createElement("button");
+  fab.type = "button"; fab.className = "chat-fab"; fab.id = "chat-fab";
+  fab.setAttribute("aria-label", "Open chat assistant"); fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-controls", "chat-panel");
+  fab.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg><span>Ask us</span>';
+
+  var panel = document.createElement("section");
+  panel.id = "chat-panel"; panel.className = "chat-panel"; panel.hidden = true;
+  panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Researchsphere assistant");
+  panel.innerHTML =
+    '<div class="chat-head"><div><b>Research assistant</b><small>Automated answers about Researchsphere</small></div>' +
+    '<button type="button" class="chat-x" aria-label="Close chat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>' +
+    '<div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>' +
+    '<div class="chat-chips" id="chat-chips"></div>' +
+    '<form class="chat-form" id="chat-form" autocomplete="off"><input id="chat-input" type="text" placeholder="Type your question" aria-label="Your question" maxlength="300"><button class="btn" type="submit" aria-label="Send">Send</button></form>' +
+    '<p class="chat-note">Automated assistant. It cannot give scientific advice. Do not share patient details here.</p>';
+  document.body.appendChild(panel);
+  document.body.appendChild(fab);
+
+  var logEl = panel.querySelector("#chat-log"), chipsEl = panel.querySelector("#chat-chips"), form = panel.querySelector("#chat-form"), input = panel.querySelector("#chat-input");
+
+  function addMsg(role, text, links, store) {
+    var m = document.createElement("div"); m.className = "chat-msg " + role;
+    var p = document.createElement("p"); p.textContent = text; m.appendChild(p);
+    if (links && links.length) {
+      var row = document.createElement("div"); row.className = "chat-links";
+      links.forEach(function (l) {
+        var a = document.createElement("a"); a.textContent = l[0]; a.href = href(l[1]);
+        a.addEventListener("click", function () { if (single) panel.hidden = false; });
+        row.appendChild(a);
+      });
+      m.appendChild(row);
+    }
+    logEl.appendChild(m); logEl.scrollTop = logEl.scrollHeight;
+    if (store !== false) { log.push({ r: role, t: text, l: links || null }); save(); }
+  }
+  function typing() {
+    var m = document.createElement("div"); m.className = "chat-msg bot typing"; m.innerHTML = "<p><span></span><span></span><span></span></p>"; logEl.appendChild(m); logEl.scrollTop = logEl.scrollHeight; return m;
+  }
+  function ask(q) {
+    q = q.trim(); if (!q) return;
+    addMsg("user", q);
+    var ty = typing();
+    var r = answer(q);
+    setTimeout(function () { ty.remove(); addMsg("bot", r.a, r.l); }, 450);
+  }
+  function renderChips() {
+    chipsEl.innerHTML = "";
+    CHIPS.forEach(function (c) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chat-chip"; b.textContent = c;
+      b.addEventListener("click", function () { ask(c); }); chipsEl.appendChild(b);
+    });
+  }
+  if (log.length) { log.forEach(function (m) { addMsg(m.r, m.t, m.l, false); }); }
+  else { addMsg("bot", "Hello. I can answer questions about our services, process, confidentiality and how to get started. Pick a question below or type your own.", null, true); }
+  renderChips();
+
+  function open() { panel.hidden = false; fab.setAttribute("aria-expanded", "true"); fab.hidden = true; setTimeout(function () { input.focus(); }, 30); logEl.scrollTop = logEl.scrollHeight; }
+  function close() { panel.hidden = true; fab.hidden = false; fab.setAttribute("aria-expanded", "false"); fab.focus(); }
+  fab.addEventListener("click", open);
+  panel.querySelector(".chat-x").addEventListener("click", close);
+  panel.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+  form.addEventListener("submit", function (e) { e.preventDefault(); var v = input.value; input.value = ""; ask(v); });
 })();
 </script>
 </body>
